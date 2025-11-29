@@ -1,69 +1,64 @@
-# Import
-from flask import Flask, render_template,request, redirect
-# Menghubungkan perpustakaan database
+# Mengimpor library
+from flask import Flask, render_template, request, redirect, session
+# Menghubungkan library database
 from flask_sqlalchemy import SQLAlchemy
 
 
 app = Flask(__name__)
-# Menghubungkan SQLite
+# Mengatur secret key untuk session
+app.secret_key = 'my_top_secret_123'
+# Menjalankan koneksi SQLite
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///diary.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-# Membuat sebuah DB
+# Membuat database
 db = SQLAlchemy(app)
-# Membuat sebuah tabel
+# Membuat tabel
 
 class Card(db.Model):
-    # Membuat kolom-kolom
+    # Menentukan field entri
     # id
     id = db.Column(db.Integer, primary_key=True)
     # Judul
     title = db.Column(db.String(100), nullable=False)
-    # Deskripsi
+    # Subjudul
     subtitle = db.Column(db.String(300), nullable=False)
-    # Teks
+    # Teks isi
     text = db.Column(db.Text, nullable=False)
+    # Email pemilik card
+    user_email = db.Column(db.String(100), nullable=False)
 
-    # Menampilkan objek dan id
+    # Menampilkan objek dan ID-nya
     def __repr__(self):
         return f'<Card {self.id}>'
     
 
-#Tugas #2. Membuat tabel User
-
-
-
-
-
-
-
+# Tugas #1. Buat tabel User
 
 
 # Menjalankan halaman konten
 @app.route('/', methods=['GET','POST'])
 def login():
-        error = ''
-        if request.method == 'POST':
-            form_login = request.form['email']
-            form_password = request.form['password']
+    error = ''
+    if request.method == 'POST':
+        form_login = request.form['email']
+        form_password = request.form['password']
             
-            #Tugas #4. Menerapkan otorisasi
-            
+        # Tugas #4. Implementasikan verifikasi pengguna
 
-
-            
-        else:
-            return render_template('login.html')
+     
+    else:
+        return render_template('login.html')
 
 
 
 @app.route('/reg', methods=['GET','POST'])
 def reg():
     if request.method == 'POST':
-        login= request.form['email']
+        email = request.form['email']
         password = request.form['password']
         
-        #Tugas #3. Buat agar data pengguna direkam ke dalam database
-        
+        # Tugas #3. Implementasikan penyimpanan data pengguna
+
 
         
         return redirect('/')
@@ -75,23 +70,23 @@ def reg():
 # Menjalankan halaman konten
 @app.route('/index')
 def index():
-    # Menampilkan catatan-catatan dalam database
+    # Tugas #4. Pastikan pengguna hanya melihat card miliknya sendiri
     cards = Card.query.order_by(Card.id).all()
     return render_template('index.html', cards=cards)
 
-# Menjalankan halaman dengan entri tersebut
+# Menjalankan halaman card
 @app.route('/card/<int:id>')
 def card(id):
     card = Card.query.get(id)
 
     return render_template('card.html', card=card)
 
-# Menjalankan halaman pembuatan entri
+# Menjalankan halaman pembuatan card
 @app.route('/create')
 def create():
     return render_template('create_card.html')
 
-# Formulir entri
+# Form card
 @app.route('/form_create', methods=['GET','POST'])
 def form_create():
     if request.method == 'POST':
@@ -99,7 +94,7 @@ def form_create():
         subtitle =  request.form['subtitle']
         text =  request.form['text']
 
-        # Membuat objek yang akan dikirim ke DB
+        # Tugas #4. Pastikan pembuatan card dilakukan atas nama pengguna
         card = Card(title=title, subtitle=subtitle, text=text)
 
         db.session.add(card)
@@ -107,10 +102,6 @@ def form_create():
         return redirect('/index')
     else:
         return render_template('create_card.html')
-
-
-
-
 
 if __name__ == "__main__":
     app.run(debug=True)
